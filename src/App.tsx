@@ -17,6 +17,11 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
+import AdminLogin from "./pages/AdminLogin";
+import AdminSignup from "./pages/AdminSignup";
+import AdminDashboard from "./pages/AdminDashboard";
+import RequireAdmin from "./components/RequireAdmin";
+import ScheduleMeeting from "./pages/ScheduleMeeting";
 
 const queryClient = new QueryClient();
 
@@ -39,7 +44,18 @@ const App = () => (
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                
+                {/* Admin Routes */}
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/signup" element={<AdminSignup />} />
+                
+                {/* Protected Admin Routes */}
+                <Route element={<RequireAdmin />}>
+                  <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                </Route>
+                
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/schedule-meeting" element={<ScheduleMeeting />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

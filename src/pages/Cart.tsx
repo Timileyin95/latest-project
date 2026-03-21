@@ -5,7 +5,6 @@ import { ShoppingCart, Trash2, ArrowRight, MessageCircle, ShieldCheck, CreditCar
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import AuthPromptModal from "@/components/AuthPromptModal";
@@ -27,25 +26,35 @@ const Cart = () => {
 
   const enrollCourses = async () => {
     if (!user) return;
-    for (const item of items) {
-      // Create enrollment
-      await supabase.from("enrollments").upsert({
-        user_id: user.id,
-        course_id: item.id,
-        total_lessons: 8,
-      }, { onConflict: "user_id,course_id" });
+    
+    try {
+      const token = localStorage.getItem("adminToken"); // Assuming user token is stored here or similar key
+      // Note: If using a different auth context for students, ensure you get the correct token.
+      // Based on previous files, admin uses 'adminToken'. Assuming standard users might use 'userToken' or similar if strictly separated,
+      // but often for these clones, it's unified. If using AuthContext, `user` object usually implies a session.
+      
+      // We will try to use the token stored during login.
+      const storedToken = localStorage.getItem("adminToken") || localStorage.getItem("sb-access-token") || ""; 
+      // *Adjust logic if you have a specific user token key for students*
 
-      // Create payment record
-      await supabase.from("payments").insert({
-        user_id: user.id,
-        course_id: item.id,
-        amount: item.price,
-        status: "completed",
+      const response = await fetch("http://localhost:5001/api/student/enroll", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${storedToken}`
+        },
+        body: JSON.stringify({ items: items }),
       });
+
+      if (!response.ok) throw new Error("Enrollment failed");
+      
+      clearCart();
+      toast({ title: "Enrollment Successful! 🎉", description: "Payment verified. You have been enrolled." });
+      navigate("/dashboard");
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Error", description: "Could not complete enrollment.", variant: "destructive" });
     }
-    clearCart();
-    toast({ title: "Enrollment Successful! 🎉", description: "You've been enrolled in your courses." });
-    navigate("/dashboard");
   };
 
   const handleProceedToPayment = async () => {

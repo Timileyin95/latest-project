@@ -3,19 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Auto-redirect to HTTPS in production
+      if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        window.location.href = window.location.href.replace('http:', 'https:');
+      }
+    </script>
     <!-- TODO: Set the document title to the name of your application -->
     <title>ExcelTutors Online | Pass Your Professional Exams</title>
     <meta name="description" content="ExcelTutors Online - Your trusted platform for professional exam preparation with video lectures, live classes, and expert tutors." />
     <meta name="author" content="ExcelTutors Online" />
 
-<!--    <meta property="og:title" content="ExcelTutors Online | Professional Exam Prep" />
+   <meta property="og:title" content="ExcelTutors Online | Professional Exam Prep" />
     <meta property="og:description" content="Pass your professional exams at first attempt with expert tutors and comprehensive study materials." />
     <meta property="og:type" content="website" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-  --></head>
+    <meta name="twitter:site" content="@ExcelTutors" />
+    <meta name="twitter:image" content="/og-image.png" />
+  </head>
 
   <body>
     <div id="root"></div>

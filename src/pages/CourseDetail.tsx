@@ -2,13 +2,12 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { motion } from "framer-motion";
-import { BookOpen, Clock, Users, Star, CheckCircle, User, ArrowLeft, ShoppingCart } from "lucide-react";
+import { BookOpen, Clock, Users, Star, CheckCircle, User, ArrowLeft, ShoppingCart, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { allCourses } from "@/data/courses";
 import { getCourseImage } from "@/data/courseImages";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 
 const CourseDetail = () => {
   const { id } = useParams();
@@ -17,14 +16,26 @@ const CourseDetail = () => {
   const { toast } = useToast();
   const course = allCourses.find((c) => c.id === Number(id));
   const [liveStudents, setLiveStudents] = useState(course?.students || 0);
+  const [isEnrolled, setIsEnrolled] = useState(false);
 
   useEffect(() => {
     if (!course) return;
-    const fetchStudents = async () => {
-      const { data } = await supabase.from("courses").select("students").eq("id", course.id).single();
-      if (data) setLiveStudents(data.students);
+    
+    const checkEnrollment = async () => {
+      const token = localStorage.getItem("adminToken");
+      if (!token) return;
+
+      try {
+        const res = await fetch(`http://localhost:5001/api/student/enrollment/${course.id}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        setIsEnrolled(data.enrolled);
+      } catch (e) {
+        console.error("Error checking enrollment", e);
+      }
     };
-    fetchStudents();
+    checkEnrollment();
   }, [course]);
 
   if (!course) {
@@ -120,13 +131,23 @@ const CourseDetail = () => {
               <div className="sticky top-24 p-6 rounded-2xl border border-border bg-card shadow-sm">
                 <div className="text-3xl font-heading font-extrabold text-primary mb-1">{course.price}</div>
                 <p className="text-xs text-muted-foreground mb-6">Full course access</p>
-                <Button onClick={handleEnroll} className="w-full mb-3 gap-2" size="lg">Enroll Now</Button>
-                {course.price !== "Free" && (
+                
+                {isEnrolled ? (
+                  <Button className="w-full mb-3 gap-2 bg-green-600 hover:bg-green-700" size="lg" onClick={() => navigate("/dashboard")}>
+                    <PlayCircle className="w-5 h-5" /> Access Course Now
+                  </Button>
+                ) : (
+                  <>
+                  <Button onClick={handleEnroll} className="w-full mb-3 gap-2" size="lg">Enroll Now</Button>
+                  {course.price !== "Free" && (
                   <Button variant={alreadyInCart ? "secondary" : "outline"} className="w-full gap-2" size="lg" onClick={handleAddToCart} disabled={alreadyInCart}>
                     <ShoppingCart className="w-4 h-4" />
                     {alreadyInCart ? "In Cart" : "Add to Cart"}
                   </Button>
+                  )}
+                  </>
                 )}
+                
                 <div className="mt-6 space-y-3 text-sm text-muted-foreground">
                   <div className="flex justify-between"><span>Duration</span><span className="font-medium text-foreground">{course.duration}</span></div>
                   <div className="flex justify-between"><span>Level</span><span className="font-medium text-foreground">{course.level}</span></div>
